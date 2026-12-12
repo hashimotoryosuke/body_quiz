@@ -21,8 +21,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # actions/checkout@v4 runs `git init` (SHA-1). This repo stores objects
+      # as SHA-256, so that fetch fails with "couldn't find remote ref".
+      # A normal clone negotiates the remote object format.
       - name: Checkout
-        uses: actions/checkout@v4
+        run: |
+          git clone --depth=1 --branch main "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git remote set-url origin "https://github.com/${{ github.repository }}.git"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
