@@ -141,59 +141,103 @@ footer {
   position: relative;
   background: white;
   border-radius: 18px;
-  overflow: hidden;
   border: 1px solid var(--line);
 }
 
-.plate img { display: block; width: 100%; height: auto; }
+.plate-frame {
+  border-radius: inherit;
+  overflow: hidden;
+  background: white;
+}
 
-.pin:disabled { opacity: 1; cursor: default; }
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
 
-.pin {
+.plate-pins {
   position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 1;
+}
+
+.marker.is-on { z-index: 2; }
+
+.marker-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 16px;
   height: 16px;
-  min-width: 16px;
-  min-height: 16px;
-  max-width: 16px;
-  max-height: 16px;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  margin: 0;
   padding: 0;
-  line-height: 0;
-  font-size: 0;
+  flex: none;
+  display: block;
+  appearance: none;
+  overflow: visible;
+  line-height: 1;
+  font-size: 16px;
   border-radius: 50%;
   border: 2px solid white;
   transform: translate(-50%, -50%);
   background: var(--muscle);
   box-shadow: 0 0 0 1px rgba(28, 22, 18, 0.45);
+  pointer-events: auto;
 }
 
-.pin.bone { background: var(--bone); }
+.marker-pin.bone { background: var(--bone); }
 
-.pin.is-on {
+.marker-pin.is-on {
   width: 18px;
   height: 18px;
-  min-width: 18px;
-  min-height: 18px;
-  max-width: 18px;
-  max-height: 18px;
-  z-index: 1;
   background: var(--ink);
   box-shadow: 0 0 0 4px rgba(184, 67, 47, 0.85);
 }
 
-.pin.bone.is-on { box-shadow: 0 0 0 4px rgba(44, 76, 98, 0.85); }
+.marker-pin.bone.is-on { box-shadow: 0 0 0 4px rgba(44, 76, 98, 0.85); }
+
+.marker-pin:disabled { opacity: 1; cursor: default; }
 
 .pin-label {
   position: absolute;
-  left: 18px;
-  top: 50%;
+  left: 14px;
+  top: 0;
   transform: translateY(-50%);
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  height: auto;
+  margin: 0;
   background: var(--ink);
   color: var(--paper);
   border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 0.75rem;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  writing-mode: horizontal-tb;
+  pointer-events: none;
+  box-shadow: 0 8px 18px rgba(28, 22, 18, 0.16);
+}
+
+.pin-label.is-left {
+  left: auto;
+  right: 14px;
 }
 
 .quiz-card .plate-wrap { max-width: 280px; margin: 0 auto 12px; }
@@ -244,7 +288,7 @@ footer {
 
 .primary.block { width: 100%; }
 
-.pin {
+.option-row {
   display: flex;
   gap: 8px;
   align-items: center;
