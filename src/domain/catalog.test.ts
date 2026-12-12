@@ -4,11 +4,70 @@ import { KINDS, REGIONS } from "./types"
 
 const readingPattern = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u
 
+const preservedIds = [
+  "pectoralis-major",
+  "deltoid",
+  "biceps-brachii",
+  "triceps-brachii",
+  "latissimus-dorsi",
+  "trapezius",
+  "serratus-anterior",
+  "rotator-cuff",
+  "rectus-abdominis",
+  "external-oblique",
+  "transversus-abdominis",
+  "erector-spinae",
+  "multifidus",
+  "quadratus-lumborum",
+  "gluteus-maximus",
+  "gluteus-medius",
+  "quadriceps",
+  "hamstrings",
+  "iliopsoas",
+  "gastrocnemius",
+  "hip-adductors",
+  "clavicle",
+  "scapula",
+  "humerus",
+  "radius",
+  "ulna",
+  "sternum",
+  "ribs",
+  "thoracic-vertebrae",
+  "lumbar-vertebrae",
+  "sacrum",
+  "hip-bone",
+  "femur",
+  "patella",
+  "tibia",
+  "fibula",
+] as const
+
 describe("catalog", () => {
-  it("lists the beginner curriculum of muscles and bones", () => {
-    expect(catalog).toHaveLength(36)
-    expect(catalog.filter((item) => item.kind === "muscle")).toHaveLength(21)
-    expect(catalog.filter((item) => item.kind === "bone")).toHaveLength(15)
+  it("lists the study curriculum of muscles and bones", () => {
+    expect(catalog).toHaveLength(54)
+    expect(catalog.filter((item) => item.kind === "muscle")).toHaveLength(37)
+    expect(catalog.filter((item) => item.kind === "bone")).toHaveLength(17)
+  })
+
+  it("keeps ids that localStorage progress already uses", () => {
+    for (const id of preservedIds) {
+      expect(isAnatomyId(id)).toBe(true)
+    }
+  })
+
+  it("splits the spine into cervical, thoracic, and lumbar vertebrae", () => {
+    const names = Object.fromEntries(catalog.map((item) => [item.id, item.nameJa]))
+    expect(names["cervical-vertebrae"]).toBe("頸椎")
+    expect(names["thoracic-vertebrae"]).toBe("胸椎")
+    expect(names["lumbar-vertebrae"]).toBe("腰椎")
+    expect(names.sacrum).toBe("仙骨")
+    expect(names.coccyx).toBe("尾骨")
+    expect(isAnatomyId("spine")).toBe(false)
+    const cervical = catalog.find((item) => item.id === "cervical-vertebrae")
+    expect(cervical?.location).toContain("C1")
+    expect(cervical?.location).toContain("C7")
+    expect(cervical?.role).toContain("Cカーブ")
   })
 
   it("keeps every region and kind large enough for a four-choice quiz", () => {
