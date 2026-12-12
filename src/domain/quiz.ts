@@ -1,6 +1,7 @@
 import type { AnatomyId, CatalogItem } from "./catalog"
 import { filterCatalog } from "./filters"
-import { KINDS, REGIONS, type AnatomyKind, type BodyRegion, type Practice } from "./types"
+import { pinFor } from "./pins"
+import { KINDS, REGIONS, SIDE_LABEL, KIND_LABEL, type AnatomyKind, type BodyRegion, type Practice } from "./types"
 
 export const QUIZ_ANGLES = [
   "name-from-role",
@@ -8,6 +9,7 @@ export const QUIZ_ANGLES = [
   "name-from-location",
   "name-from-exercise",
   "exercise-from-name",
+  "name-from-plate",
 ] as const
 
 export type QuizAngle = (typeof QUIZ_ANGLES)[number]
@@ -53,6 +55,7 @@ export type QuizQuestion = {
   readonly correctChoiceId: AnatomyId
   readonly explanation: string
   readonly subjectId: AnatomyId
+  readonly showsPlate: boolean
 }
 
 export type QuizResult = {
@@ -259,6 +262,7 @@ function tryBuild(args: {
     correctChoiceId: args.subject.id,
     explanation: explain(args.subject, stimulusPractice, correctLabel),
     subjectId: args.subject.id,
+    showsPlate: showsPlate(args.angle),
   }
 }
 
@@ -317,6 +321,7 @@ function labelFor(
     case "name-from-role":
     case "name-from-location":
     case "name-from-exercise":
+    case "name-from-plate":
       return blocked.has(item.nameJa) ? undefined : item.nameJa
     case "role-from-name":
       return blocked.has(item.roleCue) ? undefined : item.roleCue
@@ -398,6 +403,8 @@ function promptFor(angle: QuizAngle, kind: AnatomyKind): string {
       return kind === "muscle" ? "この種目で主に働く筋肉はどれ？" : "この種目で主な目印になる骨はどれ？"
     case "exercise-from-name":
       return kind === "muscle" ? "この筋肉を使う種目はどれ？" : "この骨を意識する種目はどれ？"
+    case "name-from-plate":
+      return "図で光っているのはどれ？"
     default: {
       const exhaustive: never = angle
       return exhaustive
@@ -420,6 +427,10 @@ function stimulusFor(
       return item.location
     case "name-from-exercise":
       return practice === undefined ? "" : `${practice.name}（${practice.modality}）`
+    case "name-from-plate": {
+      const pin = pinFor(item.id)
+      return `${SIDE_LABEL[pin.side]}の${KIND_LABEL[item.kind]}`
+    }
     default: {
       const exhaustive: never = angle
       return exhaustive
@@ -436,6 +447,10 @@ function explain(
   const practice = stimulus ?? practicesOf(item).find((entry) => entry.name === correctLabel)
   if (practice === undefined) return lead
   return `${lead} 「${practice.name}」では${practice.how}`
+}
+
+function showsPlate(angle: QuizAngle): boolean {
+  return angle === "name-from-plate" || angle === "role-from-name" || angle === "exercise-from-name"
 }
 
 function fourChoices(

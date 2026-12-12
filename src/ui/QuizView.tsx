@@ -1,5 +1,7 @@
 import { useEffect } from "react"
 import { itemById } from "../domain/catalog"
+import { pinFor } from "../domain/pins"
+import { AnatomyFigure, markerFor } from "./AnatomyFigure"
 import { scopeLabel, toggleMember } from "../domain/filters"
 import {
   QUIZ_COUNTS,
@@ -149,6 +151,16 @@ function QuizQuestionView(props: {
         {props.index + 1} / {props.total}
       </p>
       <h2 className="prompt">{question.prompt}</h2>
+      {question.showsPlate ? (
+        <AnatomyFigure
+          layer={itemById(question.subjectId)?.kind ?? "muscle"}
+          side={pinFor(question.subjectId).side}
+          markers={[markerFor(question.subjectId, "", true)]}
+          onSelect={null}
+          onLayer={null}
+          onSide={null}
+        />
+      ) : null}
       <p className="stimulus">{question.stimulus}</p>
       <div className="choices">
         {question.choices.map((choice, index) => {

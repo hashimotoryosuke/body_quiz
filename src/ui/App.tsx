@@ -124,8 +124,16 @@ export function App() {
           />
         </div>
       </main>
-      <footer>
-        学習用の要約です。医療の診断や治療の代わりにはなりません。
+      <footer className="credits">
+        <p>学習用の要約です。医療の診断や治療の代わりにはなりません。</p>
+        <p>
+          筋肉の図は OpenStax『Anatomy and Physiology』図11.5（
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          ）。引き出し線と英語ラベルは削除しています。
+        </p>
+        <p>
+          骨の図は Mariana Ruiz Villarreal（LadyofHats）の骨格図（パブリックドメイン）。英語ラベルは削除しています。
+        </p>
       </footer>
     </>
   )

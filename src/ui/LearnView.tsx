@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import type { AnatomyId, CatalogItem } from "../domain/catalog"
-import { filterCatalog, focusRegion, scopeLabel, toggleMember } from "../domain/filters"
+import { filterCatalog, scopeLabel, toggleMember } from "../domain/filters"
 import { learnedCount, statsFor, type Mastery, type ProgressState } from "../domain/progress"
-import { KINDS, REGIONS, type AnatomyKind, type BodyRegion } from "../domain/types"
+import { pins } from "../domain/pins"
+import { KINDS, REGIONS, type AnatomyKind, type BodyRegion, type BodySide } from "../domain/types"
 import type { QuizSetup } from "../domain/quiz"
-import { BodyMap } from "./BodyMap"
+import { AnatomyFigure, markerFor } from "./AnatomyFigure"
 import { ScopeFilters } from "./ScopeFilters"
 import { StudyCard } from "./StudyCard"
 
@@ -22,6 +23,8 @@ export function LearnView(props: LearnViewProps) {
   const [kinds, setKinds] = useState<readonly AnatomyKind[]>(KINDS)
   const [regions, setRegions] = useState<readonly BodyRegion[]>(REGIONS)
   const [currentId, setCurrentId] = useState<AnatomyId | undefined>(undefined)
+  const [layer, setLayer] = useState<AnatomyKind>("muscle")
+  const [side, setSide] = useState<BodySide>("front")
   const deck = filterCatalog({ items: props.items, kinds, regions })
   const current = deck.find((item) => item.id === currentId) ?? deck[0]
   const index = current === undefined ? -1 : deck.findIndex((item) => item.id === current.id)
@@ -29,6 +32,12 @@ export function LearnView(props: LearnViewProps) {
     props.progress,
     deck.map((item) => item.id),
   )
+
+  useEffect(() => {
+    if (current === undefined) return
+    setLayer(current.kind)
+    setSide(pins[current.id].side)
+  }, [current])
 
   useEffect(() => {
     if (!props.active) return
@@ -47,12 +56,28 @@ export function LearnView(props: LearnViewProps) {
   return (
     <div className="learn">
       <aside className="sidebar">
-        <BodyMap
-          regions={regions}
-          onFocusRegion={(region) => {
-            setRegions(focusRegion(regions, region))
-          }}
+        <AnatomyFigure
+          layer={layer}
+          side={side}
+          markers={deck
+            .filter((item) => item.kind === layer && pins[item.id].side === side)
+            .map((item) => markerFor(item.id, item.nameJa, item.id === current?.id))}
+          onSelect={setCurrentId}
+          onLayer={setLayer}
+          onSide={setSide}
         />
+        {current !== undefined && (current.kind !== layer || pins[current.id].side !== side) ? (
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setLayer(current.kind)
+              setSide(pins[current.id].side)
+            }}
+          >
+            {current.nameJa}の図へ戻る
+          </button>
+        ) : null}
         <ScopeFilters
           kinds={kinds}
           regions={regions}

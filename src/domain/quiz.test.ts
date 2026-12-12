@@ -18,11 +18,20 @@ function labelOwnedByCorrectChoice(question: ReturnType<typeof buildQuiz>[number
     case "name-from-role":
     case "name-from-location":
     case "name-from-exercise":
-      return correct.label === subject.nameJa && question.stimulus.length > 0
+      return correct.label === subject.nameJa && question.stimulus.length > 0 && !question.showsPlate
+    case "name-from-plate":
+      return (
+        correct.label === subject.nameJa &&
+        question.showsPlate &&
+        !question.stimulus.includes(subject.nameJa)
+      )
     case "role-from-name":
-      return correct.label === subject.roleCue && question.stimulus.includes(subject.nameJa)
+      return correct.label === subject.roleCue && question.stimulus.includes(subject.nameJa) && question.showsPlate
     case "exercise-from-name":
-      return [...subject.strength, ...subject.pilates].some((practice) => practice.name === correct.label)
+      return (
+        [...subject.strength, ...subject.pilates].some((practice) => practice.name === correct.label) &&
+        question.showsPlate
+      )
     default: {
       const exhaustive: never = question.angle
       return exhaustive
