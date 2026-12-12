@@ -33,11 +33,15 @@ export function LearnView(props: LearnViewProps) {
     deck.map((item) => item.id),
   )
 
+  const selectedId = current?.id
   useEffect(() => {
-    if (current === undefined) return
+    if (current === undefined || current.id !== selectedId) return
     setLayer(current.kind)
     setSide(pins[current.id].side)
-  }, [current])
+    // Plate toggles call setLayer/setSide directly. This effect must not
+    // depend on `current`: that object is read only when the opened card changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId])
 
   useEffect(() => {
     if (!props.active) return
@@ -105,7 +109,7 @@ export function LearnView(props: LearnViewProps) {
         >
           この範囲でクイズ
         </button>
-        <label className="pin">
+        <label className="option-row">
           <input
             type="checkbox"
             checked={props.detailsPinned}

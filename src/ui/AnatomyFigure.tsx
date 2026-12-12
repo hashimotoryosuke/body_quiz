@@ -30,7 +30,7 @@ export function AnatomyFigure(props: AnatomyFigureProps) {
   const caption = `${SIDE_LABEL[props.side]}の${KIND_LABEL[props.layer]}`
   return (
     <div className="plate-wrap">
-      <div className="plate-toggles">
+      <div className="plate-toggles" role="group" aria-label="図の切り替え">
         <Toggle
           label="筋肉"
           pressed={props.layer === "muscle"}
@@ -53,20 +53,32 @@ export function AnatomyFigure(props: AnatomyFigureProps) {
         />
       </div>
       <div className="plate">
-        <img src={src} alt={caption} />
-        {props.markers.map((marker) => (
-          <button
-            key={marker.id}
-            type="button"
-            className={marker.selected ? `pin ${props.layer} is-on` : `pin ${props.layer}`}
-            style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
-            aria-label={props.onSelect === null ? "印" : marker.label}
-            disabled={props.onSelect === null}
-            onClick={() => props.onSelect?.(marker.id)}
-          >
-            {props.onSelect !== null && marker.selected ? <span className="pin-label">{marker.label}</span> : null}
-          </button>
-        ))}
+        <div className="plate-frame">
+          <img key={src} src={src} alt={caption} />
+        </div>
+        <div className="plate-pins">
+          {props.markers.map((marker) => {
+            const showLabel = props.onSelect !== null && marker.selected
+            return (
+              <span
+                key={marker.id}
+                className={marker.selected ? "marker is-on" : "marker"}
+                style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
+              >
+                <button
+                  type="button"
+                  className={marker.selected ? `marker-pin ${props.layer} is-on` : `marker-pin ${props.layer}`}
+                  aria-label={props.onSelect === null ? "印" : marker.label}
+                  disabled={props.onSelect === null}
+                  onClick={() => props.onSelect?.(marker.id)}
+                />
+                {showLabel ? (
+                  <span className={marker.x > 55 ? "pin-label is-left" : "pin-label"}>{marker.label}</span>
+                ) : null}
+              </span>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
