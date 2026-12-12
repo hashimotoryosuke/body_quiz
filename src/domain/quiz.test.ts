@@ -5,6 +5,7 @@ import { buildQuiz, eligibleItems, missedQuestions, quizReducer, scoreOf } from 
 const allScope = {
   kinds: ["muscle", "bone"] as const,
   regions: ["upper", "core", "lower"] as const,
+  track: null,
   source: "all" as const,
   count: 10,
   seed: 7,
@@ -99,6 +100,34 @@ describe("buildQuiz", () => {
     expect(
       buildQuiz({ items: catalog, scope: { ...allScope, count: 0 }, isReview: () => false }),
     ).toEqual([])
+  })
+
+  it("asks the spine track about the vertebral column", () => {
+    const questions = buildQuiz({
+      items: catalog,
+      scope: { ...allScope, track: "spine", kinds: ["bone"], count: 5, seed: 4 },
+      isReview: () => false,
+    })
+    expect(questions.length).toBeGreaterThan(0)
+    const allowed = new Set(["cervical-vertebrae", "thoracic-vertebrae", "lumbar-vertebrae", "sacrum", "coccyx"])
+    for (const question of questions) {
+      expect(allowed.has(question.subjectId)).toBe(true)
+      expect(question.choices).toHaveLength(4)
+    }
+  })
+
+  it("asks the inner track about the deep core", () => {
+    const questions = buildQuiz({
+      items: catalog,
+      scope: { ...allScope, track: "inner", kinds: ["muscle"], count: 6, seed: 9 },
+      isReview: () => false,
+    })
+    const subjects = new Set(questions.map((question) => question.subjectId))
+    expect(subjects.has("pectoralis-major")).toBe(false)
+    expect(subjects.size).toBeGreaterThan(0)
+    for (const question of questions) {
+      expect(question.choices).toHaveLength(4)
+    }
   })
 })
 

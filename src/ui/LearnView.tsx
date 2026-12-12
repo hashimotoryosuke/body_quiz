@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import type { AnatomyId, CatalogItem } from "../domain/catalog"
-import { filterCatalog, scopeLabel, toggleMember } from "../domain/filters"
+import { filterCatalog, scopeLabel, toggleMember, type StudyTrack } from "../domain/filters"
 import { learnedCount, statsFor, type Mastery, type ProgressState } from "../domain/progress"
 import { pins } from "../domain/pins"
 import { KINDS, REGIONS, type AnatomyKind, type BodyRegion, type BodySide } from "../domain/types"
@@ -22,10 +22,11 @@ type LearnViewProps = {
 export function LearnView(props: LearnViewProps) {
   const [kinds, setKinds] = useState<readonly AnatomyKind[]>(KINDS)
   const [regions, setRegions] = useState<readonly BodyRegion[]>(REGIONS)
+  const [track, setTrack] = useState<StudyTrack | null>(null)
   const [currentId, setCurrentId] = useState<AnatomyId | undefined>(undefined)
   const [layer, setLayer] = useState<AnatomyKind>("muscle")
   const [side, setSide] = useState<BodySide>("front")
-  const deck = filterCatalog({ items: props.items, kinds, regions })
+  const deck = filterCatalog({ items: props.items, kinds, regions, track })
   const current = deck.find((item) => item.id === currentId) ?? deck[0]
   const index = current === undefined ? -1 : deck.findIndex((item) => item.id === current.id)
   const learned = learnedCount(
@@ -85,10 +86,12 @@ export function LearnView(props: LearnViewProps) {
         <ScopeFilters
           kinds={kinds}
           regions={regions}
+          track={track}
           onToggleKind={(kind) => setKinds(toggleMember(kinds, kind))}
           onToggleRegion={(region) => setRegions(toggleMember(regions, region))}
+          onTrack={setTrack}
         />
-        <p className="scope-line">{scopeLabel({ kinds, regions })}</p>
+        <p className="scope-line">{scopeLabel({ kinds, regions, track })}</p>
         <p className="progress-line">
           覚えた {learned} / {deck.length}
         </p>
@@ -102,6 +105,7 @@ export function LearnView(props: LearnViewProps) {
             props.onQuizThis({
               kinds,
               regions,
+              track,
               source: "all",
               count: 10,
             })

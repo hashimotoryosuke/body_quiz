@@ -37,4 +37,27 @@ it("returns structures in the requested kind and region", () => {
     expect(upperMuscles.map((item) => item.id)).not.toContain("femur")
     expect(upperMuscles.map((item) => item.id)).not.toContain("clavicle")
   })
+
+  it("narrows the deck to one study track", () => {
+    const inner = filterCatalog({
+      items: catalog,
+      kinds: ["muscle", "bone"],
+      regions: ["upper", "core", "lower"],
+      track: "inner",
+    })
+    expect(inner.map((item) => item.id)).toContain("transversus-abdominis")
+    expect(inner.map((item) => item.id)).toContain("diaphragm")
+    expect(inner.map((item) => item.id)).toContain("pelvic-floor")
+    expect(inner.map((item) => item.id)).not.toContain("pectoralis-major")
+    expect(scopeLabel({ kinds: ["muscle"], regions: ["core"], track: "inner" })).toBe(
+      "体幹の筋肉（インナー）",
+    )
+    const spine = filterCatalog({
+      items: catalog,
+      kinds: ["bone"],
+      regions: ["upper", "core", "lower"],
+      track: "spine",
+    }).map((item) => item.nameJa)
+    expect(spine).toEqual(expect.arrayContaining(["頸椎", "胸椎", "腰椎", "仙骨", "尾骨"]))
+  })
 })

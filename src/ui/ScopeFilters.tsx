@@ -1,10 +1,13 @@
+import { STUDY_TRACKS, TRACK_LABEL, type StudyTrack } from "../domain/filters"
 import { KIND_LABEL, KINDS, REGION_LABEL, REGIONS, type AnatomyKind, type BodyRegion } from "../domain/types"
 
 type ScopeFiltersProps = {
   kinds: readonly AnatomyKind[]
   regions: readonly BodyRegion[]
+  track: StudyTrack | null
   onToggleKind: (kind: AnatomyKind) => void
   onToggleRegion: (region: BodyRegion) => void
+  onTrack: (track: StudyTrack | null) => void
 }
 
 export function ScopeFilters(props: ScopeFiltersProps) {
@@ -33,6 +36,27 @@ export function ScopeFilters(props: ScopeFiltersProps) {
             onClick={() => props.onToggleRegion(region)}
           >
             {REGION_LABEL[region]}
+          </button>
+        ))}
+      </div>
+      <div className="filter-row" role="group" aria-label="重点">
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={props.track === null}
+          onClick={() => props.onTrack(null)}
+        >
+          すべて
+        </button>
+        {STUDY_TRACKS.map((track) => (
+          <button
+            key={track}
+            type="button"
+            className="chip"
+            aria-pressed={props.track === track}
+            onClick={() => props.onTrack(props.track === track ? null : track)}
+          >
+            {TRACK_LABEL[track]}
           </button>
         ))}
       </div>

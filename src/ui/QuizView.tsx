@@ -85,12 +85,14 @@ function QuizSetupView(props: QuizViewProps) {
       <ScopeFilters
         kinds={setup.kinds}
         regions={setup.regions}
+        track={setup.track}
         onToggleKind={(kind: AnatomyKind) =>
           props.onSetup({ ...setup, kinds: toggleMember(setup.kinds, kind) })
         }
         onToggleRegion={(region: BodyRegion) =>
           props.onSetup({ ...setup, regions: toggleMember(setup.regions, region) })
         }
+        onTrack={(track) => props.onSetup({ ...setup, track })}
       />
       <div className="filter-row" role="group" aria-label="出題モード">
         <button
