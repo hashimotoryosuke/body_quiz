@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { catalog } from "./catalog"
-import { pins } from "./pins"
+import { pinSeparationPx, pins } from "./pins"
+import { KINDS, SIDES } from "./types"
 
 describe("pins", () => {
   it("places every muscle and bone on one plate", () => {
@@ -12,6 +13,30 @@ describe("pins", () => {
       expect(pin.x).toBeLessThanOrEqual(92)
       expect(pin.y).toBeGreaterThanOrEqual(8)
       expect(pin.y).toBeLessThanOrEqual(92)
+    }
+  })
+
+  it("keeps circles from overlapping on a phone-width plate", () => {
+    const plateWidth = 280
+    for (const kind of KINDS) {
+      for (const side of SIDES) {
+        const group = catalog.filter((item) => item.kind === kind && pins[item.id].side === side)
+        for (let left = 0; left < group.length; left += 1) {
+          for (let right = left + 1; right < group.length; right += 1) {
+            const a = group[left]
+            const b = group[right]
+            if (a === undefined || b === undefined) continue
+            const gap = pinSeparationPx({
+              kind,
+              side,
+              a: pins[a.id],
+              b: pins[b.id],
+              plateWidth,
+            })
+            expect(gap).toBeGreaterThanOrEqual(22)
+          }
+        }
+      }
     }
   })
 })

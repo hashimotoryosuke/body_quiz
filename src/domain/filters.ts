@@ -8,6 +8,58 @@ import {
   type BodyRegion,
 } from "./types"
 
+export const STUDY_TRACKS = ["inner", "girdle", "spine"] as const
+export type StudyTrack = (typeof STUDY_TRACKS)[number]
+
+export const TRACK_LABEL = {
+  inner: "インナー",
+  girdle: "肩・股関節",
+  spine: "背骨",
+} as const satisfies Record<StudyTrack, string>
+
+const TRACK_MEMBERS: Record<StudyTrack, readonly AnatomyId[]> = {
+  inner: [
+    "transversus-abdominis",
+    "multifidus",
+    "quadratus-lumborum",
+    "iliopsoas",
+    "internal-oblique",
+    "diaphragm",
+    "pelvic-floor",
+    "piriformis",
+  ],
+  girdle: [
+    "rotator-cuff",
+    "supraspinatus",
+    "infraspinatus",
+    "teres-minor",
+    "subscapularis",
+    "rhomboids",
+    "levator-scapulae",
+    "pectoralis-minor",
+    "gluteus-medius",
+    "gluteus-minimus",
+    "tensor-fasciae-latae",
+    "sartorius",
+    "piriformis",
+    "pectineus",
+    "adductor-longus",
+    "scapula",
+    "clavicle",
+    "humerus",
+    "hip-bone",
+  ],
+  spine: [
+    "cervical-vertebrae",
+    "thoracic-vertebrae",
+    "lumbar-vertebrae",
+    "sacrum",
+    "coccyx",
+    "multifidus",
+    "erector-spinae",
+  ],
+}
+
 export function toggleMember<T extends string>(current: readonly T[], value: T): readonly T[] {
   if (current.includes(value)) {
     if (current.length === 1) return current
@@ -27,6 +79,7 @@ export function focusRegion(
 export function scopeLabel(args: {
   kinds: readonly AnatomyKind[]
   regions: readonly BodyRegion[]
+  track?: StudyTrack | null
 }): string {
   const regionText =
     args.regions.length === REGIONS.length
@@ -40,17 +93,25 @@ export function scopeLabel(args: {
       : KINDS.filter((kind) => args.kinds.includes(kind))
           .map((kind) => KIND_LABEL[kind])
           .join("と")
-  return `${regionText}の${kindText}`
+  const base = `${regionText}の${kindText}`
+  if (args.track == null) return base
+  return `${base}（${TRACK_LABEL[args.track]}）`
 }
 
 export function filterCatalog(args: {
   items: readonly CatalogItem[]
   kinds: readonly AnatomyKind[]
   regions: readonly BodyRegion[]
+  track?: StudyTrack | null
 }): readonly CatalogItem[] {
   const kinds = new Set<AnatomyKind>(args.kinds)
   const regions = new Set<BodyRegion>(args.regions)
-  return args.items.filter((item) => kinds.has(item.kind) && regions.has(item.region))
+  const members = args.track == null ? null : new Set<AnatomyId>(TRACK_MEMBERS[args.track])
+  return args.items.filter((item) => {
+    if (!kinds.has(item.kind) || !regions.has(item.region)) return false
+    if (members === null) return true
+    return members.has(item.id)
+  })
 }
 
 export function reviewIds(args: {

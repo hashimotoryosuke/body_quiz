@@ -1,5 +1,5 @@
 import type { AnatomyId, CatalogItem } from "./catalog"
-import { filterCatalog } from "./filters"
+import { filterCatalog, type StudyTrack } from "./filters"
 import { pinFor } from "./pins"
 import { KINDS, REGIONS, SIDE_LABEL, KIND_LABEL, type AnatomyKind, type BodyRegion, type Practice } from "./types"
 
@@ -22,6 +22,7 @@ export type QuizSource = "all" | "review"
 export type QuizSetup = {
   readonly kinds: readonly AnatomyKind[]
   readonly regions: readonly BodyRegion[]
+  readonly track: StudyTrack | null
   readonly source: QuizSource
   readonly count: QuizCount
 }
@@ -29,6 +30,7 @@ export type QuizSetup = {
 export const defaultQuizSetup: QuizSetup = {
   kinds: KINDS,
   regions: REGIONS,
+  track: null,
   source: "all",
   count: 10,
 }
@@ -36,6 +38,7 @@ export const defaultQuizSetup: QuizSetup = {
 export type QuizScope = {
   readonly kinds: readonly AnatomyKind[]
   readonly regions: readonly BodyRegion[]
+  readonly track: StudyTrack | null
   readonly source: QuizSource
   readonly count: number
   readonly seed: number
@@ -104,6 +107,7 @@ export function eligibleItems(args: {
     items: args.items,
     kinds: args.scope.kinds,
     regions: args.scope.regions,
+    track: args.scope.track,
   })
   if (args.scope.source === "all") return scoped
   return scoped.filter((item) => args.isReview(item.id))
@@ -221,7 +225,12 @@ function retryMissed(session: QuizSession): QuizSession {
 }
 
 function scopePool(items: readonly CatalogItem[], scope: QuizScope): readonly CatalogItem[] {
-  return filterCatalog({ items, kinds: scope.kinds, regions: scope.regions })
+  return filterCatalog({
+    items,
+    kinds: scope.kinds,
+    regions: scope.regions,
+    track: scope.track,
+  })
 }
 
 function tryBuild(args: {
