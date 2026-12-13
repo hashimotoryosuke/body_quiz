@@ -189,8 +189,7 @@ function mountStage(
     if (event.buttons === 0) return
     if (Math.hypot(event.clientX - downX, event.clientY - downY) > 5) dragged = true
   }
-  const onPointerUp = (event: PointerEvent) => {
-    if (dragged) return
+  const pick = (event: PointerEvent) => {
     const rect = renderer.domElement.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
@@ -203,6 +202,16 @@ function mountStage(
     if (node?.clickId == null) return
     stateRef.current.onPick(node.clickId)
   }
+  const onPointerUp = (event: PointerEvent) => {
+    if (event.pointerType === "touch" || dragged) return
+    pick(event)
+  }
+  const releaseTouch = bindTouchScroll(renderer.domElement, controls, {
+    onGesture: () => {
+      animating = false
+    },
+    onTap: pick,
+  })
   renderer.domElement.addEventListener("pointerdown", onPointerDown)
   renderer.domElement.addEventListener("pointermove", onPointerMove)
   renderer.domElement.addEventListener("pointerup", onPointerUp)
@@ -247,6 +256,7 @@ function mountStage(
     cancelAnimationFrame(raf)
     observer.disconnect()
     controls.removeEventListener("start", onStart)
+    releaseTouch()
     controls.dispose()
     renderer.domElement.removeEventListener("pointerdown", onPointerDown)
     renderer.domElement.removeEventListener("pointermove", onPointerMove)
@@ -326,6 +336,110 @@ function opacityFor(node: ManifestNode, paint: Paint, superficialOpacity: number
   if (paint === "rest-muscle" && node.depth === "superficial") return superficialOpacity
   if (paint === "rest-bone") return 1
   return 1
+}
+
+function bindTouchScroll(
+  canvas: HTMLCanvasElement,
+  controls: OrbitControls,
+  handlers: { onGesture: () => void; onTap: (event: PointerEvent) => void },
+): () => void {
+  canvas.style.touchAction = "pan-y"
+  const points = new Map<number, { x: number; y: number }>()
+  let mode: "pending" | "spin" | "scroll" | "pinch" = "pending"
+  let primary = -1
+  let originX = 0
+  let originY = 0
+  let lastX = 0
+  let lastY = 0
+  let pinch = 0
+
+  const onDown = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") return
+    points.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    event.stopImmediatePropagation()
+    if (points.size >= 2) {
+      mode = "pinch"
+      pinch = fingerSpan(points)
+      handlers.onGesture()
+      if (canvas.hasPointerCapture(primary)) canvas.releasePointerCapture(primary)
+      return
+    }
+    mode = "pending"
+    primary = event.pointerId
+    originX = lastX = event.clientX
+    originY = lastY = event.clientY
+  }
+
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType !== "touch" || !points.has(event.pointerId)) return
+    points.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    event.stopImmediatePropagation()
+    if (mode === "scroll") return
+    if (mode === "pinch") {
+      const next = fingerSpan(points)
+      if (pinch > 0 && next > 0) controls.dollyOut(Math.pow(next / pinch, controls.zoomSpeed))
+      pinch = next
+      event.preventDefault()
+      return
+    }
+    if (event.pointerId !== primary) return
+    const travelX = event.clientX - originX
+    const travelY = event.clientY - originY
+    if (mode === "pending") {
+      if (Math.hypot(travelX, travelY) < 10) return
+      if (Math.abs(travelY) > Math.abs(travelX)) {
+        mode = "scroll"
+        return
+      }
+      mode = "spin"
+      lastX = event.clientX
+      lastY = event.clientY
+      handlers.onGesture()
+      canvas.setPointerCapture(event.pointerId)
+    }
+    const height = canvas.clientHeight || 1
+    const speed = controls.rotateSpeed
+    controls.rotateLeft((2 * Math.PI * (event.clientX - lastX) * speed) / height)
+    controls.rotateUp((2 * Math.PI * (event.clientY - lastY) * speed) / height)
+    lastX = event.clientX
+    lastY = event.clientY
+    event.preventDefault()
+  }
+
+  const onUp = (event: PointerEvent) => {
+    if (event.pointerType !== "touch" || !points.has(event.pointerId)) return
+    const tapped = mode === "pending" && event.pointerId === primary
+    points.delete(event.pointerId)
+    event.stopImmediatePropagation()
+    if (tapped) handlers.onTap(event)
+    if (points.size === 0) mode = "pending"
+    else if (points.size === 1) {
+      const remaining = [...points][0]
+      if (remaining === undefined) return
+      const [id, point] = remaining
+      mode = "spin"
+      primary = id
+      originX = lastX = point.x
+      originY = lastY = point.y
+    }
+  }
+
+  canvas.addEventListener("pointerdown", onDown, true)
+  canvas.addEventListener("pointermove", onMove, true)
+  canvas.addEventListener("pointerup", onUp, true)
+  canvas.addEventListener("pointercancel", onUp, true)
+  return () => {
+    canvas.removeEventListener("pointerdown", onDown, true)
+    canvas.removeEventListener("pointermove", onMove, true)
+    canvas.removeEventListener("pointerup", onUp, true)
+    canvas.removeEventListener("pointercancel", onUp, true)
+  }
+}
+
+function fingerSpan(points: ReadonlyMap<number, { x: number; y: number }>): number {
+  const [first, second] = [...points.values()]
+  if (first === undefined || second === undefined) return 0
+  return Math.hypot(first.x - second.x, first.y - second.y)
 }
 
 function directionFor(direction: FrameDirection): Vector3 {

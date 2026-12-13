@@ -142,7 +142,7 @@ h4 { margin: 0 0 8px; font-size: 1.05rem; }
 .learn-layout, .atlas-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 420px;
-  gap: 16px;
+  gap: 20px;
   align-items: start;
   margin-top: 16px;
 }
@@ -151,7 +151,9 @@ h4 { margin: 0 0 8px; font-size: 1.05rem; }
 
 .learn-copy, .stage-column, .atlas-side { display: grid; gap: 12px; min-width: 0; }
 
-.learn-copy { overflow: hidden; }
+.learn-copy { grid-template-columns: minmax(0, 1fr); }
+
+.learn-copy > * { min-width: 0; }
 
 .stage-column, .atlas-side { align-content: start; background: transparent; }
 
@@ -195,6 +197,8 @@ h4 { margin: 0 0 8px; font-size: 1.05rem; }
 .card-grid {
   display: flex;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   padding-bottom: 4px;
 }
@@ -277,7 +281,7 @@ h4 { margin: 0 0 8px; font-size: 1.05rem; }
 
 .quiz-stage .stage-host { height: 320px; min-height: 280px; }
 
-.stage-canvas, .stage-gl { width: 100%; height: 100%; display: block; touch-action: none; }
+.stage-canvas, .stage-gl { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 
 .stage-message {
   position: absolute;
@@ -386,6 +390,10 @@ footer {
 }
 
 footer a { color: var(--ink); }
+
+@media (min-width: 861px) {
+  .learn-layout { gap: 40px; }
+}
 
 @media (max-width: 860px) {
   .top { align-items: stretch; flex-direction: column; }
