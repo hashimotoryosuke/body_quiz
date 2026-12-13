@@ -4,14 +4,6 @@ export type AnatomyKind = (typeof KINDS)[number]
 export const REGIONS = ["upper", "core", "lower"] as const
 export type BodyRegion = (typeof REGIONS)[number]
 
-export const SIDES = ["front", "back"] as const
-export type BodySide = (typeof SIDES)[number]
-
-export const SIDE_LABEL = {
-  front: "前面",
-  back: "背面",
-} as const satisfies Record<BodySide, string>
-
 export const KIND_LABEL = {
   muscle: "筋肉",
   bone: "骨",

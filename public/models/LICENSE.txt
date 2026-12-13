@@ -1,0 +1,24 @@
+The file body.glb is a derivative work shared under
+Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Sources
+- Z-Anatomy, the libre 3D atlas of anatomy, CC BY-SA 4.0.
+  https://github.com/Z-Anatomy/Models-of-human-anatomy
+- BodyParts3D, © The Database Center for Life Science (DBCLS).
+  Z-Anatomy attributes this source as CC BY-SA 2.1 Japan.
+  https://lifesciencedb.jp/bp3d/
+  The current BodyParts3D archive states CC BY 4.0:
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+- Browser GLBs adapted from DrMuratAltun/anatomi-simulatoru systems/kas.glb
+  and systems/iskelet.glb, which export Z-Anatomy under CC BY-SA 4.0.
+  https://github.com/DrMuratAltun/anatomi-simulatoru
+
+Changes in body.glb
+Fascia, bursae, tendons, sheaths, and retinacula were removed.
+Catalog muscles and bones were merged by item and depth.
+Context meshes were simplified. The file is quantized and
+Meshopt-compressed for static hosting.
+
+Share adaptations of body.glb under CC BY-SA 4.0 and keep this credit.
+Z-Anatomy and DBCLS do not endorse this app.

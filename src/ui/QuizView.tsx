@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { itemById } from "../domain/catalog"
-import { pinFor } from "../domain/pins"
-import { AnatomyFigure, markerFor } from "./AnatomyFigure"
+import { viewFor } from "../domain/manifest"
+import { AnatomyStage } from "./AnatomyStage"
 import { scopeLabel, toggleMember } from "../domain/filters"
 import {
   QUIZ_COUNTS,
@@ -109,7 +109,7 @@ function QuizSetupView(props: QuizViewProps) {
           aria-pressed={setup.source === "review"}
           onClick={() => props.onSetup({ ...setup, source: "review" satisfies QuizSource })}
         >
-          復習したい項目
+          復習モード
         </button>
       </div>
       <p className="help">
@@ -154,14 +154,20 @@ function QuizQuestionView(props: {
       </p>
       <h2 className="prompt">{question.prompt}</h2>
       {question.showsPlate ? (
-        <AnatomyFigure
-          layer={itemById(question.subjectId)?.kind ?? "muscle"}
-          side={pinFor(question.subjectId).side}
-          markers={[markerFor(question.subjectId, "", true)]}
-          onSelect={null}
-          onLayer={null}
-          onSide={null}
-        />
+        <div className="quiz-stage">
+          <AnatomyStage
+            highlight={{ mode: "item", id: question.subjectId }}
+            layer="both"
+            superficialOpacity={1}
+            frame={{
+              token: props.index + 1,
+              direction: viewFor(question.subjectId),
+              focusIds: [question.subjectId],
+            }}
+            caption="図で光っている部位"
+            onPick={() => undefined}
+          />
+        </div>
       ) : null}
       <p className="stimulus">{question.stimulus}</p>
       <div className="choices">

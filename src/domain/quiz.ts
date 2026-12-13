@@ -1,7 +1,7 @@
 import type { AnatomyId, CatalogItem } from "./catalog"
 import { filterCatalog, type StudyTrack } from "./filters"
-import { pinFor } from "./pins"
-import { KINDS, REGIONS, SIDE_LABEL, KIND_LABEL, type AnatomyKind, type BodyRegion, type Practice } from "./types"
+import { VIEW_LABEL, viewFor } from "./manifest"
+import { KINDS, REGIONS, KIND_LABEL, type AnatomyKind, type BodyRegion, type Practice } from "./types"
 
 export const QUIZ_ANGLES = [
   "name-from-role",
@@ -436,10 +436,8 @@ function stimulusFor(
       return item.location
     case "name-from-exercise":
       return practice === undefined ? "" : `${practice.name}（${practice.modality}）`
-    case "name-from-plate": {
-      const pin = pinFor(item.id)
-      return `${SIDE_LABEL[pin.side]}の${KIND_LABEL[item.kind]}`
-    }
+    case "name-from-plate":
+      return `${VIEW_LABEL[viewFor(item.id)]}の${KIND_LABEL[item.kind]}`
     default: {
       const exhaustive: never = angle
       return exhaustive
